@@ -3,10 +3,9 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 
 const DEG2RAD = Math.PI / 180;
-const DISTANCE_SCALE = 1 / 1e9; // samma som i Planet.jsx
+const DISTANCE_SCALE = 1 / 1e9; 
 
-// r(θ) = a(1 - e²) / (1 + e cosθ)
-// Om orbitalElements används (du använder pathPoints just nu)
+
 function computeEllipsePoints({ a, e = 0, incl = 0, argPeri = 0, longAsc = 0 }, segments = 256) {
   const pts = [];
   const aScaled = a * DISTANCE_SCALE;
@@ -35,10 +34,8 @@ function computeEllipsePoints({ a, e = 0, incl = 0, argPeri = 0, longAsc = 0 }, 
 }
 
 export function OrbitPath({ orbitalElements = null, pathPoints = null, segments = 256, color = '#888', tubeRadius = 0.006 }) {
-  // Bygg punktlista
   const points = useMemo(() => {
     if (pathPoints && pathPoints.length > 1) {
-      // Från backend – pathPoints är SI meter
       return pathPoints.map(
         p => new THREE.Vector3(
           p.x * DISTANCE_SCALE,
@@ -47,19 +44,19 @@ export function OrbitPath({ orbitalElements = null, pathPoints = null, segments 
         )
       );
     } else if (orbitalElements) {
-      // analytisk ellips
+
       return computeEllipsePoints(orbitalElements, segments);
     }
     return [];
   }, [pathPoints, orbitalElements, segments]);
 
-  // Skapa en smooth Catmull-Rom-kurva
+
   const curve = useMemo(() => {
     if (points.length < 3) return null;
     return new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.01);
   }, [points]);
 
-  // TubeGeometry (går alltid att se, ignorerar ej linewidth)
+
   const tubeGeom = useMemo(() => {
     if (!curve) return null;
     return new THREE.TubeGeometry(curve, points.length * 2, tubeRadius, 8, true);

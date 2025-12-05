@@ -79,17 +79,17 @@ public class Planet {
             return Math.sqrt(dx * dx + dy * dy + dz * dz);
         }
     }
-    // Planet.java - lägg till i slutet av filen eller i egen fil
+
 
     public static class PositionPoint {
 
         public double x;
         public double y;
         public double z;
-        public long t; // epoch seconds (valfritt)
+        public long t; 
 
         public PositionPoint() {
-        } // för Jackson
+        } 
 
         public PositionPoint(double x, double y, double z, long t) {
             this.x = x;

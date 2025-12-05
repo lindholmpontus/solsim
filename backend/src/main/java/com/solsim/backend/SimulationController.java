@@ -31,7 +31,7 @@ public class SimulationController {
         physicsService.reset();
     }
 
-    // Ny endpoint: /api/simulation/state/withEphemeris?dt=86400&steps=365
+
     @GetMapping("/state/withEphemeris")
     public List<Map<String, Object>> getStateWithEphemeris(
             @RequestParam(required = false, defaultValue = "86400") double dt,
@@ -50,7 +50,7 @@ public class SimulationController {
             m.put("color", p.getColor());
             m.put("position", p.getPosition());
             m.put("velocity", p.getVelocity());
-            m.put("pathPoints", allPaths.get(i)); // lista med PositionPoint
+            m.put("pathPoints", allPaths.get(i)); 
             out.add(m);
         }
         return out;
