@@ -15,7 +15,7 @@ import saturnTexture from '../assets/textures/saturn.jpg';
 import uranusTexture from '../assets/textures/uranus.jpg';
 import neptuneTexture from '../assets/textures/neptune.jpg';
 
-const DISTANCE_SCALE = 1 / 1e9; // samma som i OrbitPath
+const DISTANCE_SCALE = 1 / 1e9; 
 const RADIUS_SCALE = 1 / 1e8;
 
 const whiteTexture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
@@ -31,11 +31,11 @@ const textureMap = {
   Neptune: neptuneTexture,
 };
 
-export function Planet({ planet, showOrbit = true, orbitFrom = 'elements' /* 'elements' | 'points' */ }) {
+export function Planet({ planet, showOrbit = true, orbitFrom = 'elements'  }) {
   const meshRef = useRef();
   const texture = useLoader(TextureLoader, textureMap[planet.name] || sunTexture);
 
-  // initial position (in case parent doesn't update every frame)
+
   const x0 = (planet.position?.x || 0) * DISTANCE_SCALE;
   const y0 = (planet.position?.y || 0) * DISTANCE_SCALE;
   const z0 = (planet.position?.z || 0) * DISTANCE_SCALE;
@@ -44,21 +44,21 @@ export function Planet({ planet, showOrbit = true, orbitFrom = 'elements' /* 'el
   if (radius < 0.1) radius = 0.1;
   if (planet.name === 'Sun') radius = 2;
 
-  // Interpolation state
+
   const prevPosRef = useRef(new THREE.Vector3(x0, y0, z0));
   const nextPosRef = useRef(new THREE.Vector3(x0, y0, z0));
   const updateTimeRef = useRef(0);
 
-  // Sync props to refs when they change
+
   useEffect(() => {
     if (!planet.position) return;
 
-    // Start from where we currently are (visually) to avoid jumps
+
     if (meshRef.current) {
       prevPosRef.current.copy(meshRef.current.position);
     }
 
-    // Target is the new position from props
+
     nextPosRef.current.set(
       planet.position.x * DISTANCE_SCALE,
       planet.position.y * DISTANCE_SCALE,
@@ -73,20 +73,19 @@ export function Planet({ planet, showOrbit = true, orbitFrom = 'elements' /* 'el
 
     const now = performance.now();
     const elapsed = now - updateTimeRef.current;
-    const updateInterval = 50; // ms, matches server update rate
+    const updateInterval = 50; 
 
-    // Calculate interpolation factor (0 to 1)
-    // We clamp at 1.0 to avoid overshooting if the server lags
+
     let alpha = Math.min(elapsed / updateInterval, 1.0);
 
-    // Linear interpolation
+
     meshRef.current.position.lerpVectors(prevPosRef.current, nextPosRef.current, alpha);
   });
 
-  // Optionally keep a short trail to highlight recent motion:
+
   const trailLength = planet.trailLength || 40;
 
-  // ändra return-delen i Planet.jsx så här (ersätter tidigare JSX-return)
+
   return (
     <>
       {showOrbit && (
@@ -95,7 +94,7 @@ export function Planet({ planet, showOrbit = true, orbitFrom = 'elements' /* 'el
           pathPoints={orbitFrom === 'points' ? planet.pathPoints : null}
           color={planet.color || '#888'}
           segments={512}
-          tubeRadius={planet.name === 'Sun' ? 0.02 : 0.006} // gör banan synligare, justera vid behov
+          tubeRadius={planet.name === 'Sun' ? 0.02 : 0.006} 
         />
       )}
 

@@ -8,6 +8,6 @@ public class TestController {
 
     @GetMapping("/api/hello")
     public String hello() {
-        return "Backend says hello! 🌍";
+        return "Backend says hello!";
     }
 }

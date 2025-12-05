@@ -5,7 +5,7 @@ import { OrbitControls, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { Planet } from './Planet';
 
-// CameraUpdater — updates camera and controls to follow the focused planet
+
 function CameraUpdater({ focusedPlanet, planets }) {
   const { camera, controls } = useThree();
   const planetsRef = useRef(planets);
@@ -18,7 +18,7 @@ function CameraUpdater({ focusedPlanet, planets }) {
 
   useEffect(() => {
     focusedPlanetRef.current = focusedPlanet;
-    previousPositionRef.current = null; // Reset previous position on focus change
+    previousPositionRef.current = null; 
 
     if (!controls) return;
     const planet = planetsRef.current.find(p => p.name === focusedPlanet);
@@ -29,26 +29,22 @@ function CameraUpdater({ focusedPlanet, planets }) {
     const ty = planet.position.y * DISTANCE_SCALE;
     const tz = planet.position.z * DISTANCE_SCALE;
 
-    // Set initial target and camera position
+
     controls.target.set(tx, ty, tz);
 
-    // Calculate dynamic offset based on planet radius
+
     const RADIUS_SCALE = 1 / 1e8;
     let visualRadius = planet.radius * RADIUS_SCALE;
-    // Apply same clamping/logic as in Planet.jsx to match visual size
+
     if (visualRadius < 0.1) visualRadius = 0.1;
     if (planet.name === 'Sun') visualRadius = 2;
 
-    // Distance multiplier: how many radii away to be?
-    // Sun needs to be further away to see the whole thing comfortably
-    // Smaller planets can be closer relative to their size, but we need a minimum distance
-    const distanceMultiplier = planet.name === 'Sun' ? 4 : 5;
-    const minDistance = 2; // Minimum distance to avoid clipping or being too close
 
+    const distanceMultiplier = planet.name === 'Sun' ? 4 : 5;
+    const minDistance = 2; 
     const offset = Math.max(visualRadius * distanceMultiplier, minDistance);
 
-    // Instead of setting position directly, we set the TARGET position for interpolation
-    // But for the initial focus switch, we snap to it.
+
     if (!previousPositionRef.current) {
       camera.position.set(tx, ty + offset * 0.5, tz + offset);
       controls.target.set(tx, ty, tz);
@@ -56,19 +52,18 @@ function CameraUpdater({ focusedPlanet, planets }) {
     }
   }, [focusedPlanet, controls, camera]);
 
-  // Interpolation state for camera target
+
   const prevTargetRef = useRef(new THREE.Vector3());
   const nextTargetRef = useRef(new THREE.Vector3());
   const updateTimeRef = useRef(0);
 
-  // Sync interpolation targets when planet position updates
   useEffect(() => {
     const planet = planetsRef.current.find(p => p.name === focusedPlanetRef.current);
     if (!planet || !planet.position) return;
 
     const DISTANCE_SCALE = 1 / 1e9;
 
-    // If we have a previous target, use it as start point. Otherwise use current control target.
+
     if (controls) {
       prevTargetRef.current.copy(controls.target);
     }
@@ -80,24 +75,24 @@ function CameraUpdater({ focusedPlanet, planets }) {
     );
 
     updateTimeRef.current = performance.now();
-  }, [planets, controls]); // Re-run when planets update (new position)
+  }, [planets, controls]); 
 
   useFrame(() => {
     if (!controls) return;
 
     const now = performance.now();
     const elapsed = now - updateTimeRef.current;
-    const updateInterval = 50; // ms
+    const updateInterval = 50;
     let alpha = Math.min(elapsed / updateInterval, 1.0);
 
-    // Interpolate the target position
+    
     const currentTarget = new THREE.Vector3();
     currentTarget.lerpVectors(prevTargetRef.current, nextTargetRef.current, alpha);
 
-    // Calculate the delta movement of the target
+   
     const delta = new THREE.Vector3().subVectors(currentTarget, controls.target);
 
-    // Move camera by the same delta to maintain relative position
+
     camera.position.add(delta);
     controls.target.copy(currentTarget);
 
@@ -112,13 +107,12 @@ export function SolarSystem() {
   const [focusedPlanet, setFocusedPlanet] = useState('Sun');
   const stateIntervalRef = useRef(null);
 
-  // 1) Hämta ephemerider en gång
+
   useEffect(() => {
     let mounted = true;
     async function loadEphemeris() {
       try {
-        // Fetch 32000 steps with 2-day intervals (172800s) to cover ~175 years
-        // This ensures Neptune (165y) has a full orbit.
+
         const res = await fetch('http://localhost:8080/api/simulation/state/withEphemeris?dt=172800&steps=32000');
         if (!res.ok) {
           console.error('Ephemeris fetch failed', res.status, await res.text());
@@ -126,7 +120,6 @@ export function SolarSystem() {
         }
         const data = await res.json();
         if (!mounted) return;
-        // Definiera omloppstider (i dagar) för att klippa banan snyggt
         const ORBITAL_PERIODS = {
           Mercury: 88,
           Venus: 225,
@@ -139,13 +132,13 @@ export function SolarSystem() {
         };
 
         const normalized = data.map(p => {
-          // Hämta perioden i dagar
+
           const periodDays = ORBITAL_PERIODS[p.name] || 10000;
 
-          // Eftersom varje steg nu är 2 dagar (172800s), delar vi perioden med 2
+  
           const stepsPerOrbit = Math.ceil(periodDays / 2);
 
-          // Lägg på lite marginal (t.ex. 10 steg) för att stänga loopen snyggt
+
           const limit = Math.min(p.pathPoints.length, stepsPerOrbit + 10);
 
           return {
@@ -167,7 +160,7 @@ export function SolarSystem() {
     return () => { mounted = false; };
   }, []);
 
-  // 2) Poll live state
+
   useEffect(() => {
     async function fetchStateOnce() {
       try {
@@ -201,7 +194,7 @@ export function SolarSystem() {
     await fetch('http://localhost:8080/api/simulation/reset', { method: 'POST' });
   };
 
-  // getTargetPosition används för OrbitControls target-prop
+
   const getTargetPosition = () => {
     const planet = planets.find(p => p.name === focusedPlanet);
     if (!planet || !planet.position) return [0, 0, 0];
@@ -214,7 +207,7 @@ export function SolarSystem() {
     ];
   };
 
-  // zoomgränser per planet
+
   const getMaxDistance = () =>
     focusedPlanet === 'Sun' ? 7000 : 1000;
 
